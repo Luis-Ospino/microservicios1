@@ -1,0 +1,80 @@
+spring:
+  application:
+    name: ms-cuentas-movimientos
+    version: 1.0.0
+
+  # Configuración de la base de datos PostgreSQL
+  datasource:
+    url: jdbc:postgresql://localhost:5433/cuentas_movimientos_db
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:password}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    show-sql: false
+    open-in-view: false
+
+  # Configuración de RabbitMQ
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    virtual-host: ${RABBITMQ_VHOST:/}
+
+# Propiedades personalizadas para RabbitMQ
+rabbitmq:
+  queue:
+    cuentas: cuentas-queue
+    movimientos: movimientos-queue
+    transacciones: transacciones-queue
+  exchange:
+    cuentas: cuentas-exchange
+    movimientos: movimientos-exchange
+    transacciones: transacciones-exchange
+
+# Configuración de Swagger/OpenAPI
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operations-sorter: method
+    tags-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+
+# Configuración de Logging
+logging:
+  level:
+    root: INFO
+    com.example.cuentasmovimientos: DEBUG
+    org.springframework.web: INFO
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# Configuración del servidor
+server:
+  port: 8081
+  servlet:
+    context-path: /api
+  shutdown: graceful
+
+# Configuración de Management (actuator)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized

@@ -1,0 +1,65 @@
+version: '3.9'
+
+services:
+  # PostgreSQL para ms-clientes-personas
+  postgres-clientes:
+    image: postgres:15-alpine
+    container_name: postgres-clientes-personas
+    environment:
+      POSTGRES_DB: clientes_personas_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_clientes_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PostgreSQL para ms-cuentas-movimientos
+  postgres-cuentas:
+    image: postgres:15-alpine
+    container_name: postgres-cuentas-movimientos
+    environment:
+      POSTGRES_DB: cuentas_movimientos_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_cuentas_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # RabbitMQ
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: rabbitmq-backend
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_clientes_data:
+  postgres_cuentas_data:
+  rabbitmq_data:
+
+networks:
+  default:
+    name: backend-network
